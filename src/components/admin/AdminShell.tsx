@@ -97,6 +97,22 @@ export function AdminShell({
       </nav>
 
       <div className="border-t border-white/10 p-4">
+        <div className="mb-3 grid grid-cols-2 gap-1.5">
+          <Link
+            href="/stock-register"
+            target="_blank"
+            className="rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-center text-[11px] font-semibold text-teal-200 hover:bg-white/10"
+          >
+            Stock Register
+          </Link>
+          <Link
+            href="/qr-standee"
+            target="_blank"
+            className="rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-center text-[11px] font-semibold text-teal-200 hover:bg-white/10"
+          >
+            QR Standee
+          </Link>
+        </div>
         <div className="mb-3 rounded-xl bg-white/5 px-3 py-2.5">
           <div className="truncate text-xs font-bold text-white">
             {admin.name}

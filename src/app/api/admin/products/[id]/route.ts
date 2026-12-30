@@ -59,7 +59,7 @@ export async function PATCH(
       `
       UPDATE products SET
         sku = ?, name = ?, slug = ?, brand = ?, category_id = ?,
-        price = ?, mrp = ?, stock = ?, low_stock_threshold = ?,
+        price = ?, mrp = ?, ptr = ?, stock = ?, low_stock_threshold = ?,
         dosage = ?, pack_size = ?, form = ?, accent_color = ?,
         requires_rx = ?, active_ingredient = ?, expiry_date = ?, batch_no = ?,
         short_description = ?, description = ?, usage_instructions = ?,
@@ -75,6 +75,7 @@ export async function PATCH(
       d.category_id ?? existing.category_id,
       d.price ?? existing.price,
       d.mrp ?? existing.mrp,
+      d.ptr ?? existing.ptr,
       d.stock ?? existing.stock,
       d.low_stock_threshold ?? existing.low_stock_threshold,
       d.dosage ?? existing.dosage,

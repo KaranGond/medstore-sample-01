@@ -47,6 +47,7 @@ const productFormSchema = z.object({
   category_id: z.number().int().positive("Select a category"),
   price: z.number().positive("Price must be > 0").max(1000000),
   mrp: z.number().min(0).max(1000000),
+  ptr: z.number().min(0).max(1000000),
   stock: z.number().int().min(0, "Stock cannot be negative").max(1000000),
   low_stock_threshold: z.number().int().min(0).max(10000),
   dosage: z.string().trim().max(60),
@@ -84,6 +85,7 @@ function makeDefaults(defaultCategoryId: number): ProductFormValues {
     category_id: defaultCategoryId,
     price: 99,
     mrp: 120,
+    ptr: 72,
     stock: 20,
     low_stock_threshold: 10,
     dosage: "",
@@ -229,6 +231,7 @@ export function AdminProductsClient({
       category_id: p.category_id,
       price: p.price,
       mrp: p.mrp,
+      ptr: p.ptr ?? 0,
       stock: p.stock,
       low_stock_threshold: p.low_stock_threshold,
       dosage: p.dosage,
@@ -614,7 +617,7 @@ export function AdminProductsClient({
                 </select>
               </div>
               <div className="space-y-1">
-                <Label htmlFor="prod_price">Selling Price ({sym}) *</Label>
+                <Label htmlFor="prod_price">Selling / PTC ({sym}) *</Label>
                 <Input
                   id="prod_price"
                   type="number"
@@ -635,6 +638,17 @@ export function AdminProductsClient({
                   type="number"
                   step="0.01"
                   {...register("mrp", { valueAsNumber: true })}
+                />
+              </div>
+              <div className="space-y-1 sm:col-span-2">
+                <Label htmlFor="prod_ptr">
+                  PTR — Price to Retailer ({sym}, for Stock Register)
+                </Label>
+                <Input
+                  id="prod_ptr"
+                  type="number"
+                  step="0.01"
+                  {...register("ptr", { valueAsNumber: true })}
                 />
               </div>
               <div className="space-y-1">

@@ -43,6 +43,7 @@ export interface Product {
   category_slug?: string;
   price: number;
   mrp: number;
+  ptr: number;
   stock: number;
   low_stock_threshold: number;
   dosage: string;
@@ -123,11 +124,15 @@ export interface StoreSettings {
   store_address: string;
   store_hours: string;
   license_number: string;
+  license_validity: string;
   pharmacy_subdomain: string;
+  pharmacy_category: string;
   registered_pharmacist: string;
+  pharmacist_photo_url: string;
   store_proprietor: string;
   gstin: string;
   fssai_license: string;
+  stock_last_audited_at: string;
   currency_symbol: string;
   delivery_fee: string;
   free_delivery_threshold: string;

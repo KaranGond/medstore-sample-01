@@ -276,6 +276,64 @@ export function AdminSettingsClient({
                 {...register("fssai_license")}
               />
             </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="d_val">Drug Licence Validity</Label>
+              <Input
+                id="d_val"
+                className="bg-white"
+                placeholder="Valid till 31 Dec 2029"
+                {...register("license_validity")}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="d_cat">Pharmacy Category</Label>
+              <select
+                id="d_cat"
+                {...register("pharmacy_category")}
+                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-teal-500"
+              >
+                <option value="Retail Pharmacy">Retail Pharmacy</option>
+                <option value="Hospital-Attached Pharmacy">
+                  Hospital-Attached Pharmacy
+                </option>
+              </select>
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="d_photo">
+                Pharmacist Photo URL (optional, display with consent)
+              </Label>
+              <Input
+                id="d_photo"
+                type="url"
+                placeholder="https://example.com/pharmacist.jpg"
+                className="bg-white"
+                {...register("pharmacist_photo_url")}
+              />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 sm:col-span-2">
+              <div className="text-xs text-emerald-900">
+                <strong>Weekly Stock Audit Timestamp:</strong>{" "}
+                <span className="font-mono">
+                  {watch("stock_last_audited_at") || "Auto (latest product update)"}
+                </span>
+              </div>
+              <Button
+                type="button"
+                variant="whatsapp"
+                size="sm"
+                onClick={() => {
+                  const now = new Date().toISOString();
+                  pwForm.clearErrors();
+                  const next = { ...watch(), stock_last_audited_at: now };
+                  reset(next);
+                  toast.info(
+                    "Audit timestamp set to now — click Save Store Settings to publish."
+                  );
+                }}
+              >
+                Mark Audited Today
+              </Button>
+            </div>
           </div>
         </div>
 

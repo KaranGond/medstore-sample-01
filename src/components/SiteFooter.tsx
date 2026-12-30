@@ -73,6 +73,16 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
                 {t.trackOrder}
               </Link>
             </li>
+            <li>
+              <Link href="/stock-register" className="transition hover:text-white">
+                {locale === "hi" ? "साप्ताहिक स्टॉक रजिस्टर" : "Weekly Stock Register"}
+              </Link>
+            </li>
+            <li>
+              <Link href="/qr-standee" className="transition hover:text-white">
+                {locale === "hi" ? "काउंटर QR कोड स्टैंडी" : "Counter QR Standee"}
+              </Link>
+            </li>
           </ul>
         </div>
 

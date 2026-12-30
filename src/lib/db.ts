@@ -89,6 +89,7 @@ function initSchema(db: DatabaseSync) {
       category_id INTEGER NOT NULL,
       price REAL NOT NULL,
       mrp REAL NOT NULL DEFAULT 0,
+      ptr REAL NOT NULL DEFAULT 0,
       stock INTEGER NOT NULL DEFAULT 0,
       low_stock_threshold INTEGER NOT NULL DEFAULT 10,
       dosage TEXT NOT NULL DEFAULT '',
@@ -175,19 +176,22 @@ function initSchema(db: DatabaseSync) {
     CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
     CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
   `);
+
+  // Safe migration for existing DBs missing PTR column
+  const cols = db
+    .prepare("PRAGMA table_info(products)")
+    .all() as { name: string }[];
+  if (!cols.some((c) => c.name === "ptr")) {
+    db.exec("ALTER TABLE products ADD COLUMN ptr REAL NOT NULL DEFAULT 0;");
+  }
 }
 
 function seedDatabase(db: DatabaseSync) {
-  const settingsCount = (
-    db.prepare("SELECT COUNT(*) as c FROM settings").get() as { c: number }
-  ).c;
-  if (settingsCount === 0) {
-    const insertSetting = db.prepare(
-      "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)"
-    );
-    for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
-      insertSetting.run(k, v);
-    }
+  const insertSetting = db.prepare(
+    "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)"
+  );
+  for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
+    insertSetting.run(k, v);
   }
 
   const usersCount = (
@@ -222,11 +226,11 @@ function seedDatabase(db: DatabaseSync) {
     const getCat = db.prepare("SELECT id FROM categories WHERE slug = ?");
     const insertProd = db.prepare(`
       INSERT INTO products (
-        sku, name, slug, brand, category_id, price, mrp, stock, low_stock_threshold,
+        sku, name, slug, brand, category_id, price, mrp, ptr, stock, low_stock_threshold,
         dosage, pack_size, form, accent_color, requires_rx, active_ingredient,
         expiry_date, batch_no, short_description, description, usage_instructions,
         side_effects, is_featured, is_active
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     for (const p of SEED_PRODUCTS) {
       const cat = getCat.get(p.category_slug) as { id: number } | undefined;
@@ -239,6 +243,7 @@ function seedDatabase(db: DatabaseSync) {
         cat.id,
         p.price,
         p.mrp,
+        Math.round(p.price * 0.72 * 100) / 100,
         p.stock,
         p.low_stock_threshold,
         p.dosage,
@@ -258,6 +263,11 @@ function seedDatabase(db: DatabaseSync) {
       );
     }
   }
+
+  // Backfill realistic PTR on any pre-existing seeded rows where ptr = 0
+  db.exec(
+    "UPDATE products SET ptr = ROUND(price * 0.72, 2) WHERE ptr = 0 AND price > 0;"
+  );
 
   const orderCount = (
     db.prepare("SELECT COUNT(*) as c FROM orders").get() as { c: number }

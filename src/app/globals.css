@@ -79,3 +79,16 @@
 .animate-float-slow {
   animation: floatSlow 5.5s ease-in-out infinite;
 }
+
+@media print {
+  header,
+  footer,
+  .print-hide,
+  a[aria-label*="WhatsApp"] {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+}

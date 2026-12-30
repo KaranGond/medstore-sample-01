@@ -24,6 +24,7 @@ function mapProduct(row: Record<string, unknown>): Product {
     category_slug: row.category_slug ? String(row.category_slug) : undefined,
     price: Number(row.price),
     mrp: Number(row.mrp),
+    ptr: Number(row.ptr ?? 0),
     stock: Number(row.stock),
     low_stock_threshold: Number(row.low_stock_threshold),
     dosage: String(row.dosage ?? ""),
@@ -99,6 +100,14 @@ function mapPrescription(row: Record<string, unknown>): Prescription {
     created_at: String(row.created_at ?? ""),
     updated_at: String(row.updated_at ?? ""),
   };
+}
+
+export function getLastStockUpdateIso(): string {
+  const db = getDb();
+  const row = db
+    .prepare("SELECT MAX(updated_at) AS last_updated FROM products")
+    .get() as { last_updated: string | null } | undefined;
+  return row?.last_updated ? String(row.last_updated) : new Date().toISOString();
 }
 
 export function getSettings(): StoreSettings {

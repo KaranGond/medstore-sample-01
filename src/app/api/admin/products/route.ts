@@ -51,15 +51,16 @@ export async function POST(req: NextRequest) {
     }
 
     const mrp = p.mrp > 0 ? p.mrp : p.price;
+    const ptr = p.ptr > 0 ? p.ptr : Math.round(p.price * 0.72 * 100) / 100;
     const res = db
       .prepare(
         `
         INSERT INTO products (
-          sku, name, slug, brand, category_id, price, mrp, stock, low_stock_threshold,
+          sku, name, slug, brand, category_id, price, mrp, ptr, stock, low_stock_threshold,
           dosage, pack_size, form, accent_color, requires_rx, active_ingredient,
           expiry_date, batch_no, short_description, description, usage_instructions,
           side_effects, is_featured, is_active
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `
       )
       .run(
@@ -70,6 +71,7 @@ export async function POST(req: NextRequest) {
         p.category_id,
         p.price,
         mrp,
+        ptr,
         p.stock,
         p.low_stock_threshold,
         p.dosage,
