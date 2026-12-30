@@ -26,6 +26,7 @@ export function SiteHeader({ settings }: { settings: StoreSettings }) {
   const navLinks = [
     { href: "/", label: t.home },
     { href: "/shop", label: t.medicines },
+    { href: "/substitutes", label: locale === "hi" ? "जेनेरिक विकल्प" : "Substitutes" },
     { href: "/stock-register", label: locale === "hi" ? "स्टॉक रजिस्टर" : "Stock Register" },
     { href: "/prescription", label: t.uploadRx },
     { href: "/track", label: t.trackOrder },

@@ -20,6 +20,7 @@ import type { Product, StoreSettings } from "@/lib/types";
 import { buildProductWhatsAppUrl } from "@/lib/whatsapp";
 import { useCartStore } from "@/store/useCartStore";
 import { useLocale } from "@/store/useLocaleStore";
+import { PincodeChecker } from "./PincodeChecker";
 import { ProductCard } from "./ProductCard";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
@@ -38,10 +39,12 @@ const ProductModelViewer = dynamic(
 
 export function ProductDetailClient({
   product,
+  alternatives = [],
   related,
   settings,
 }: {
   product: Product;
+  alternatives?: Product[];
   related: Product[];
   settings: StoreSettings;
 }) {
@@ -251,6 +254,65 @@ export function ProductDetailClient({
                 {t.buyWa}
               </a>
             </div>
+          </div>
+
+          {/* Same-Salt Generic Substitute Callout */}
+          {alternatives.length > 0 && (
+            <div className="mt-5 rounded-3xl border border-emerald-200 bg-emerald-50/60 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-extrabold text-emerald-900">
+                  {locale === "hi"
+                    ? "समान साल्ट का किफ़ायती विकल्प उपलब्ध!"
+                    : "Same-Salt Generic Alternative Available!"}
+                </div>
+                <Link
+                  href="/substitutes"
+                  className="text-[11px] font-bold text-teal-800 hover:underline"
+                >
+                  {locale === "hi" ? "तुलना देखें →" : "Compare all →"}
+                </Link>
+              </div>
+              <div className="mt-2.5 space-y-2">
+                {alternatives.map((alt) => {
+                  const save = Math.max(0, product.price - alt.price);
+                  return (
+                    <div
+                      key={alt.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white p-3 ring-1 ring-emerald-200/80"
+                    >
+                      <div className="min-w-0">
+                        <Link
+                          href={`/product/${alt.slug}`}
+                          className="text-sm font-bold text-slate-900 hover:text-teal-700"
+                        >
+                          {alt.name}
+                        </Link>
+                        <div className="text-[11px] text-slate-500">
+                          {alt.brand} · {alt.pack_size}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-base font-extrabold text-emerald-800">
+                          {formatCurrency(alt.price, sym)}
+                        </div>
+                        {save > 0 && (
+                          <div className="text-[11px] font-bold text-emerald-700">
+                            {locale === "hi"
+                              ? `${formatCurrency(save, sym)} सस्ता!`
+                              : `Save ${formatCurrency(save, sym)}!`}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Pincode Delivery Checker */}
+          <div className="mt-5">
+            <PincodeChecker />
           </div>
 
           {/* Clinical Spec Grid */}

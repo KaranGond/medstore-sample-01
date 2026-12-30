@@ -22,7 +22,9 @@ import { useLocale } from "@/store/useLocaleStore";
 import { CategoryIcon } from "./CategoryIcon";
 import { PharmacyDossierCard } from "./PharmacyDossierCard";
 import { ProductCard } from "./ProductCard";
+import { QualityAssuranceStrip } from "./QualityAssuranceStrip";
 import { Quick3DModal } from "./Quick3DModal";
+import { SavingsCalculator } from "./SavingsCalculator";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 const HeroPharmacyScene = dynamic(
@@ -140,6 +142,12 @@ export function HomeClient({
                 <WhatsAppIcon className="h-4 w-4" />
                 {dict.hero.orderWaBtn}
               </a>
+              <Link
+                href="/substitutes"
+                className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-4 py-3 text-sm font-semibold text-teal-800 transition hover:bg-teal-600 hover:text-white"
+              >
+                {locale === "hi" ? "सस्ते जेनेरिक खोजें" : "Find Generic Substitutes"}
+              </Link>
               <Link
                 href="/prescription"
                 className="inline-flex items-center gap-1.5 px-2 py-2 text-sm font-semibold text-slate-700 transition hover:text-teal-700"
@@ -296,6 +304,14 @@ export function HomeClient({
             />
           ))}
         </div>
+      </section>
+
+      {/* WHO-GMP & QUALITY ASSURANCE STRIP */}
+      <QualityAssuranceStrip />
+
+      {/* MONTHLY SAVINGS CALCULATOR */}
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <SavingsCalculator settings={settings} />
       </section>
 
       {/* OFFICIAL PHARMACY DOSSIER & LICENSING CARD */}

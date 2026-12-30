@@ -218,62 +218,52 @@ function seedDatabase(db: DatabaseSync) {
     ).run(email, name, hashPassword(password));
   }
 
-  const catCount = (
-    db.prepare("SELECT COUNT(*) as c FROM categories").get() as { c: number }
-  ).c;
-  if (catCount === 0) {
-    const insertCat = db.prepare(`
-      INSERT INTO categories (name, slug, description, icon, accent_color, sort_order)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `);
-    for (const c of SEED_CATEGORIES) {
-      insertCat.run(c.name, c.slug, c.description, c.icon, c.accent_color, c.sort_order);
-    }
+  const insertCat = db.prepare(`
+    INSERT OR IGNORE INTO categories (name, slug, description, icon, accent_color, sort_order)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `);
+  for (const c of SEED_CATEGORIES) {
+    insertCat.run(c.name, c.slug, c.description, c.icon, c.accent_color, c.sort_order);
   }
 
-  const prodCount = (
-    db.prepare("SELECT COUNT(*) as c FROM products").get() as { c: number }
-  ).c;
-  if (prodCount === 0) {
-    const getCat = db.prepare("SELECT id FROM categories WHERE slug = ?");
-    const insertProd = db.prepare(`
-      INSERT INTO products (
-        sku, name, slug, brand, category_id, price, mrp, ptr, stock, low_stock_threshold,
-        dosage, pack_size, form, accent_color, requires_rx, active_ingredient,
-        expiry_date, batch_no, short_description, description, usage_instructions,
-        side_effects, is_featured, is_active
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-    for (const p of SEED_PRODUCTS) {
-      const cat = getCat.get(p.category_slug) as { id: number } | undefined;
-      if (!cat) continue;
-      insertProd.run(
-        p.sku,
-        p.name,
-        p.slug,
-        p.brand,
-        cat.id,
-        p.price,
-        p.mrp,
-        Math.round(p.price * 0.72 * 100) / 100,
-        p.stock,
-        p.low_stock_threshold,
-        p.dosage,
-        p.pack_size,
-        p.form,
-        p.accent_color,
-        p.requires_rx ? 1 : 0,
-        p.active_ingredient,
-        p.expiry_date,
-        p.batch_no,
-        p.short_description,
-        p.description,
-        p.usage_instructions,
-        p.side_effects,
-        p.is_featured ? 1 : 0,
-        p.is_active ? 1 : 0
-      );
-    }
+  const getCat = db.prepare("SELECT id FROM categories WHERE slug = ?");
+  const insertProd = db.prepare(`
+    INSERT OR IGNORE INTO products (
+      sku, name, slug, brand, category_id, price, mrp, ptr, stock, low_stock_threshold,
+      dosage, pack_size, form, accent_color, requires_rx, active_ingredient,
+      expiry_date, batch_no, short_description, description, usage_instructions,
+      side_effects, is_featured, is_active
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  for (const p of SEED_PRODUCTS) {
+    const cat = getCat.get(p.category_slug) as { id: number } | undefined;
+    if (!cat) continue;
+    insertProd.run(
+      p.sku,
+      p.name,
+      p.slug,
+      p.brand,
+      cat.id,
+      p.price,
+      p.mrp,
+      Math.round(p.price * 0.72 * 100) / 100,
+      p.stock,
+      p.low_stock_threshold,
+      p.dosage,
+      p.pack_size,
+      p.form,
+      p.accent_color,
+      p.requires_rx ? 1 : 0,
+      p.active_ingredient,
+      p.expiry_date,
+      p.batch_no,
+      p.short_description,
+      p.description,
+      p.usage_instructions,
+      p.side_effects,
+      p.is_featured ? 1 : 0,
+      p.is_active ? 1 : 0
+    );
   }
 
   // Backfill realistic PTR on any pre-existing seeded rows where ptr = 0

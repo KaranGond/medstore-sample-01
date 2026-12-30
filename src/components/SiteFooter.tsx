@@ -59,6 +59,11 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
               </Link>
             </li>
             <li>
+              <Link href="/substitutes" className="transition hover:text-white">
+                {locale === "hi" ? "जेनेरिक साल्ट तुलना" : "Generic Substitute Finder"}
+              </Link>
+            </li>
+            <li>
               <Link href="/shop?form=device" className="transition hover:text-white">
                 {t.devices}
               </Link>

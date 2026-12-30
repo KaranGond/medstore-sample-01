@@ -36,6 +36,11 @@ export function CartDrawer({ settings }: { settings: StoreSettings }) {
 
   const safeItems = hydrated ? items : [];
   const subtotal = getCartSubtotal(safeItems);
+  const mrpTotal = safeItems.reduce(
+    (sum, i) => sum + Math.max(i.mrp, i.price) * i.quantity,
+    0
+  );
+  const mrpSavings = Math.max(0, Math.round((mrpTotal - subtotal) * 100) / 100);
   const count = getCartCount(safeItems);
 
   const sym = settings.currency_symbol || "₹";
@@ -176,6 +181,12 @@ export function CartDrawer({ settings }: { settings: StoreSettings }) {
                 <span>{t.subtotal}</span>
                 <span>{formatCurrency(subtotal, sym)}</span>
               </div>
+              {mrpSavings > 0 && (
+                <div className="flex justify-between rounded-xl bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800">
+                  <span>{locale === "hi" ? "MRP पर आपकी बचत" : "Total Savings vs MRP"}</span>
+                  <span>-{formatCurrency(mrpSavings, sym)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-slate-600">
                 <span>{t.delivery}</span>
                 <span>
