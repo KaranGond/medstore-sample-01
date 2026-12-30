@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { hashPassword } from "./password";
@@ -9,7 +10,33 @@ import {
   SEED_PRODUCTS,
 } from "./seed-data";
 
-export const DATA_DIR = path.join(process.cwd(), "data");
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME ||
+    process.env.NETLIFY
+);
+
+function resolveDataDir(): string {
+  if (process.env.DATA_DIR) {
+    return process.env.DATA_DIR;
+  }
+  if (IS_SERVERLESS) {
+    return path.join(os.tmpdir(), "medaura-data");
+  }
+  const localDir = path.join(process.cwd(), "data");
+  try {
+    fs.mkdirSync(localDir, { recursive: true });
+    return localDir;
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code === "EROFS" || code === "EACCES") {
+      return path.join(os.tmpdir(), "medaura-data");
+    }
+    throw err;
+  }
+}
+
+export const DATA_DIR = resolveDataDir();
 export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
 export const DB_PATH =
   process.env.SQLITE_DB_PATH || path.join(DATA_DIR, "medical-store.db");
@@ -19,8 +46,9 @@ declare global {
 }
 
 function initSchema(db: DatabaseSync) {
+  const journalMode = IS_SERVERLESS ? "DELETE" : "WAL";
   db.exec(`
-    PRAGMA journal_mode = WAL;
+    PRAGMA journal_mode = ${journalMode};
     PRAGMA foreign_keys = ON;
     PRAGMA busy_timeout = 5000;
 
@@ -346,10 +374,26 @@ export function getDb(): DatabaseSync {
   if (globalThis.__medauraDb) {
     return globalThis.__medauraDb;
   }
-  fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
-  const db = new DatabaseSync(DB_PATH);
+  let dbPath = DB_PATH;
+  let uploadDir = UPLOAD_DIR;
+  try {
+    fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+    fs.mkdirSync(uploadDir, { recursive: true });
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code === "EROFS" || code === "EACCES") {
+      const fallbackDir = path.join(os.tmpdir(), "medaura-data");
+      dbPath = path.join(fallbackDir, "medical-store.db");
+      uploadDir = path.join(fallbackDir, "uploads");
+      fs.mkdirSync(fallbackDir, { recursive: true });
+      fs.mkdirSync(uploadDir, { recursive: true });
+    } else {
+      throw err;
+    }
+  }
+
+  const db = new DatabaseSync(dbPath);
   initSchema(db);
   seedDatabase(db);
 
