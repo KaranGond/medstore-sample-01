@@ -5,7 +5,10 @@ import { getProducts } from "@/lib/queries";
 export const dynamic = "force-dynamic";
 
 function csvCell(value: string | number | boolean): string {
-  const s = String(value ?? "");
+  let s = String(value ?? "");
+  if (/^[=+\-@\t\r]/.test(s)) {
+    s = `'${s}`;
+  }
   return `"${s.replace(/"/g, '""')}"`;
 }
 

@@ -18,7 +18,10 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 
 function csvEscape(v: string | number): string {
-  const s = String(v ?? "");
+  let s = String(v ?? "");
+  if (/^[=+\-@\t\r]/.test(s)) {
+    s = `'${s}`;
+  }
   return `"${s.replace(/"/g, '""')}"`;
 }
 

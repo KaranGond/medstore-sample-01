@@ -9,7 +9,6 @@ import {
   BadgeCheck,
   Clock,
   FileText,
-  PackageCheck,
   Search,
   ShieldCheck,
   Truck,
@@ -72,7 +71,6 @@ export function HomeClient({
   };
 
   const pillarIcons = [BadgeCheck, Truck, ShieldCheck, Clock];
-  const stepIcons = [FileText, WhatsAppIcon, PackageCheck];
 
   return (
     <div className="overflow-x-clip">
@@ -355,24 +353,20 @@ export function HomeClient({
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-1">
-              {dict.rxBanner.steps.map((s, idx) => {
-                const _unused = stepIcons[idx];
-                void _unused;
-                return (
-                  <div
-                    key={s.step}
-                    className="flex items-start gap-3.5 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md"
-                  >
-                    <span className="font-mono text-xs font-bold text-teal-300">
-                      {s.step}
-                    </span>
-                    <div>
-                      <h3 className="text-sm font-bold text-white">{s.title}</h3>
-                      <p className="mt-0.5 text-xs text-teal-100/75">{s.desc}</p>
-                    </div>
+              {dict.rxBanner.steps.map((s) => (
+                <div
+                  key={s.step}
+                  className="flex items-start gap-3.5 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md"
+                >
+                  <span className="font-mono text-xs font-bold text-teal-300">
+                    {s.step}
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-bold text-white">{s.title}</h3>
+                    <p className="mt-0.5 text-xs text-teal-100/75">{s.desc}</p>
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
           </div>
         </div>
