@@ -10,7 +10,7 @@ import {
   SEED_PRODUCTS,
 } from "./seed-data";
 
-const IS_SERVERLESS = Boolean(
+export const IS_SERVERLESS = Boolean(
   process.env.VERCEL ||
     process.env.AWS_LAMBDA_FUNCTION_NAME ||
     process.env.NETLIFY

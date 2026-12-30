@@ -1,31 +1,112 @@
+import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { getDb } from "./db";
+import { getDb, IS_SERVERLESS } from "./db";
 import { generateSessionToken, hashSessionToken } from "./password";
 import type { AdminUser } from "./types";
 
 export const SESSION_COOKIE_NAME = "medaura_session";
 const SESSION_DAYS = 7;
 
-export function createSession(userId: number): { token: string; expiresAt: Date } {
+interface SignedPayload {
+  id: number;
+  email: string;
+  name: string;
+  role: "admin" | "staff";
+  exp: number;
+}
+
+function getSigningSecret(): string {
+  if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16) {
+    return process.env.SESSION_SECRET;
+  }
+  // Fallback derived per deployment so Vercel sample mode survives multi-instance routing.
+  // Always set SESSION_SECRET in production environment variables.
+  const seed = [
+    process.env.VERCEL_PROJECT_ID || "",
+    process.env.ADMIN_PASSWORD || "",
+    process.env.ADMIN_EMAIL || "admin@medaura.in",
+    process.cwd(),
+  ].join("|");
+  return crypto.createHash("sha256").update(`medaura-session-v1:${seed}`).digest("hex");
+}
+
+function signToken(payload: SignedPayload): string {
+  const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+  const sig = crypto
+    .createHmac("sha256", getSigningSecret())
+    .update(encoded)
+    .digest("base64url");
+  return `v2.${encoded}.${sig}`;
+}
+
+function verifySignedToken(token: string): SignedPayload | null {
+  if (!token.startsWith("v2.")) return null;
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  const [, encoded, sig] = parts;
+  if (!encoded || !sig) return null;
+
+  const expected = crypto
+    .createHmac("sha256", getSigningSecret())
+    .update(encoded)
+    .digest("base64url");
+
+  const sigBuf = Buffer.from(sig, "utf8");
+  const expBuf = Buffer.from(expected, "utf8");
+  if (sigBuf.length !== expBuf.length) return null;
+  if (!crypto.timingSafeEqual(sigBuf, expBuf)) return null;
+
+  try {
+    const parsed = JSON.parse(
+      Buffer.from(encoded, "base64url").toString("utf8")
+    ) as SignedPayload;
+    if (!parsed || typeof parsed.id !== "number" || typeof parsed.exp !== "number") {
+      return null;
+    }
+    if (Date.now() > parsed.exp) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function createSession(user: {
+  id: number;
+  email: string;
+  name: string;
+  role: "admin" | "staff";
+}): { token: string; expiresAt: Date } {
+  const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+
+  if (IS_SERVERLESS) {
+    // Stateless HMAC-signed cookie works reliably across Vercel serverless instances
+    const token = signToken({
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      exp: expiresAt.getTime(),
+    });
+    return { token, expiresAt };
+  }
+
   const db = getDb();
-  // Clean expired sessions opportunistically
   db.prepare("DELETE FROM sessions WHERE expires_at < datetime('now')").run();
 
   const token = generateSessionToken();
   const tokenHash = hashSessionToken(token);
-  const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
   const expiresIso = expiresAt.toISOString().replace("T", " ").slice(0, 19);
 
   db.prepare(
     "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)"
-  ).run(tokenHash, userId, expiresIso);
+  ).run(tokenHash, user.id, expiresIso);
 
   return { token, expiresAt };
 }
 
 export function deleteSessionByToken(token: string) {
-  if (!token) return;
+  if (!token || token.startsWith("v2.")) return;
   const db = getDb();
   db.prepare("DELETE FROM sessions WHERE token_hash = ?").run(
     hashSessionToken(token)
@@ -72,6 +153,18 @@ export async function getCurrentAdmin(): Promise<AdminUser | null> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
+
+  if (token.startsWith("v2.")) {
+    const payload = verifySignedToken(token);
+    if (!payload) return null;
+    return {
+      id: payload.id,
+      email: payload.email,
+      name: payload.name,
+      role: payload.role === "staff" ? "staff" : "admin",
+      created_at: "",
+    };
+  }
 
   const db = getDb();
   const row = db

@@ -39,7 +39,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { token, expiresAt } = createSession(user.id);
+    const { token, expiresAt } = createSession({
+      id: Number(user.id),
+      email: String(user.email),
+      name: String(user.name),
+      role: user.role === "staff" ? "staff" : "admin",
+    });
     const res = NextResponse.json({
       user: {
         id: user.id,

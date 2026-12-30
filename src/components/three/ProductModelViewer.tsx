@@ -620,7 +620,7 @@ export function ProductModelViewer({
     };
     renderer.domElement.addEventListener("webglcontextlost", onLost);
 
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
     let rafId = 0;
     let ex = 0;
     const coolKey = new THREE.Color(0xffffff);
@@ -628,7 +628,7 @@ export function ProductModelViewer({
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      const t = (performance.now() - startTime) * 0.001;
       controls.autoRotate = autoRotateRef.current;
 
       key.color.lerp(warmLightRef.current ? warmKey : coolKey, 0.08);

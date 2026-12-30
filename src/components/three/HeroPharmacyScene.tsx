@@ -426,14 +426,14 @@ export function HeroPharmacyScene() {
     const targetColor = new THREE.Color(THEMES[0].hex);
     const targetOrb = new THREE.Color(THEMES[0].orb);
     let currentExplode = 0;
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
     let rafId = 0;
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
       if (!visible) return;
 
-      const t = reducedMotion ? 0 : clock.getElapsedTime();
+      const t = reducedMotion ? 0 : (performance.now() - startTime) * 0.001;
 
       // Smoothly transition theme colors
       targetColor.set(themeRef.current.hex);

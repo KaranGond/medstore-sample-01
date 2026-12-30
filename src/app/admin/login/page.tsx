@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -16,7 +15,6 @@ import { Label } from "@/components/ui/label";
 type LoginValues = z.infer<typeof loginSchema>;
 
 export default function AdminLoginPage() {
-  const router = useRouter();
   const [serverError, setServerError] = useState("");
 
   const {
@@ -42,8 +40,8 @@ export default function AdminLoginPage() {
         return;
       }
       toast.success(`Welcome back, ${data.user.name}`);
-      router.push("/admin");
-      router.refresh();
+      // Full navigation ensures the fresh HttpOnly session cookie is always sent
+      window.location.assign("/admin");
     } catch {
       setServerError("Network error. Please try again.");
     }

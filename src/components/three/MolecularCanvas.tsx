@@ -106,12 +106,12 @@ export function MolecularCanvas() {
     });
     ro.observe(container);
 
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
     let rafId = 0;
     const tick = () => {
       rafId = requestAnimationFrame(tick);
       if (!visible) return;
-      const t = clock.getElapsedTime();
+      const t = (performance.now() - startTime) * 0.001;
       group.rotation.y = t * 0.06 + pointer.x * 0.14;
       group.rotation.x = Math.sin(t * 0.08) * 0.08 + pointer.y * 0.08;
       renderer.render(scene, camera);
