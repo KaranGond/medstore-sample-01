@@ -55,6 +55,16 @@ export async function PATCH(
         ? slugify(d.name)
         : existing.slug;
 
+    const nextImg =
+      d.image_url !== undefined
+        ? d.image_url &&
+          (d.image_url.startsWith("/api/images/") ||
+            d.image_url.startsWith("https://") ||
+            d.image_url.startsWith("http://"))
+          ? d.image_url
+          : ""
+        : existing.image_url;
+
     db.prepare(
       `
       UPDATE products SET
@@ -63,7 +73,7 @@ export async function PATCH(
         dosage = ?, pack_size = ?, form = ?, accent_color = ?,
         requires_rx = ?, active_ingredient = ?, expiry_date = ?, batch_no = ?,
         short_description = ?, description = ?, usage_instructions = ?,
-        side_effects = ?, is_featured = ?, is_active = ?,
+        side_effects = ?, image_url = ?, is_featured = ?, is_active = ?,
         updated_at = datetime('now')
       WHERE id = ?
     `
@@ -90,6 +100,7 @@ export async function PATCH(
       d.description ?? existing.description,
       d.usage_instructions ?? existing.usage_instructions,
       d.side_effects ?? existing.side_effects,
+      nextImg,
       (d.is_featured ?? existing.is_featured) ? 1 : 0,
       (d.is_active ?? existing.is_active) ? 1 : 0,
       prodId

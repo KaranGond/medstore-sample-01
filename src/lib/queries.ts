@@ -39,6 +39,7 @@ function mapProduct(row: Record<string, unknown>): Product {
     description: String(row.description ?? ""),
     usage_instructions: String(row.usage_instructions ?? ""),
     side_effects: String(row.side_effects ?? ""),
+    image_url: String(row.image_url ?? ""),
     is_featured: Boolean(row.is_featured),
     is_active: Boolean(row.is_active),
     created_at: String(row.created_at ?? ""),

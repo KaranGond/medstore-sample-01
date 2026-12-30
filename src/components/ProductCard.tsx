@@ -35,14 +35,30 @@ export function ProductCard({
     <article className="group flex flex-col rounded-3xl border border-slate-200/80 bg-white p-3 shadow-sm shadow-slate-900/[0.03] transition-all duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-xl hover:shadow-teal-900/[0.07]">
       <div className="relative">
         <Link href={`/product/${product.slug}`} className="block">
-          <FormIllustration
-            form={product.form}
-            accentColor={product.accent_color}
-            brand={product.brand}
-            name={product.name}
-            dosage={product.dosage}
-            requiresRx={product.requires_rx}
-          />
+          {product.image_url ? (
+            <div className="relative flex h-44 w-full items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-slate-50 via-white to-teal-50/30 p-3">
+              <img
+                src={product.image_url}
+                alt={product.name}
+                className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                loading="lazy"
+              />
+              {product.requires_rx && (
+                <span className="absolute top-3 left-3 z-20 inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-rose-700 uppercase">
+                  {t.rxRequired}
+                </span>
+              )}
+            </div>
+          ) : (
+            <FormIllustration
+              form={product.form}
+              accentColor={product.accent_color}
+              brand={product.brand}
+              name={product.name}
+              dosage={product.dosage}
+              requiresRx={product.requires_rx}
+            />
+          )}
         </Link>
 
         {off > 0 && (

@@ -9,11 +9,15 @@ import { toast } from "sonner";
 import { z } from "zod";
 import {
   AlertTriangle,
+  Download,
   Edit3,
+  ImagePlus,
   Minus,
   Plus,
   Search,
   Trash2,
+  UploadCloud,
+  X,
 } from "lucide-react";
 import {
   formatCurrency,
@@ -33,6 +37,7 @@ import {
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Textarea } from "../ui/textarea";
+import { ErpImportModal } from "./ErpImportModal";
 
 const ProductModelViewer = dynamic(
   () =>
@@ -62,6 +67,7 @@ const productFormSchema = z.object({
   description: z.string().trim().max(3000),
   usage_instructions: z.string().trim().max(1000),
   side_effects: z.string().trim().max(1000),
+  image_url: z.string().trim().max(500),
   is_featured: z.boolean(),
   is_active: z.boolean(),
 });
@@ -100,6 +106,7 @@ function makeDefaults(defaultCategoryId: number): ProductFormValues {
     description: "",
     usage_instructions: "",
     side_effects: "",
+    image_url: "",
     is_featured: false,
     is_active: true,
   };
@@ -119,6 +126,8 @@ export function AdminProductsClient({
   const [search, setSearch] = useState("");
   const [lowStockOnly, setLowStockOnly] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [uploadingImg, setUploadingImg] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [serverError, setServerError] = useState("");
 
@@ -153,6 +162,30 @@ export function AdminProductsClient({
   const previewForm = watch("form");
   const previewAccent = watch("accent_color");
   const previewRx = watch("requires_rx");
+  const previewImg = watch("image_url");
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingImg(true);
+    try {
+      const fd = new FormData();
+      fd.set("file", file);
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Image upload failed");
+        return;
+      }
+      setValue("image_url", data.url, { shouldValidate: true });
+      toast.success("Product image uploaded!");
+    } catch {
+      toast.error("Network error while uploading image");
+    } finally {
+      setUploadingImg(false);
+      e.target.value = "";
+    }
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -246,6 +279,7 @@ export function AdminProductsClient({
       description: p.description,
       usage_instructions: p.usage_instructions,
       side_effects: p.side_effects,
+      image_url: p.image_url || "",
       is_featured: p.is_featured,
       is_active: p.is_active,
     });
@@ -298,10 +332,33 @@ export function AdminProductsClient({
             Inventory Management ({products.length})
           </h1>
         </div>
-        <Button type="button" onClick={openCreate}>
-          <Plus className="h-4 w-4" />
-          Add Medicine
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setImportOpen(true)}
+          >
+            <UploadCloud className="h-4 w-4 text-teal-700" />
+            Import CSV / JSON
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <a href="/api/admin/products/export?format=marg">
+              <Download className="h-3.5 w-3.5" />
+              Marg CSV
+            </a>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <a href="/api/admin/products/export?format=json">
+              <Download className="h-3.5 w-3.5" />
+              JSON
+            </a>
+          </Button>
+          <Button type="button" onClick={openCreate}>
+            <Plus className="h-4 w-4" />
+            Add Medicine
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -351,12 +408,20 @@ export function AdminProductsClient({
                   <tr key={p.id} className="hover:bg-slate-50/60">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <span
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[9px] font-extrabold text-white uppercase"
-                          style={{ backgroundColor: p.accent_color }}
-                        >
-                          {p.form.slice(0, 3)}
-                        </span>
+                        {p.image_url ? (
+                          <img
+                            src={p.image_url}
+                            alt={p.name}
+                            className="h-10 w-10 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-0.5"
+                          />
+                        ) : (
+                          <span
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[9px] font-extrabold text-white uppercase"
+                            style={{ backgroundColor: p.accent_color }}
+                          >
+                            {p.form.slice(0, 3)}
+                          </span>
+                        )}
                         <div>
                           <div className="font-semibold text-slate-900">
                             {p.name}
@@ -533,36 +598,81 @@ export function AdminProductsClient({
                 </select>
               </div>
 
-              <div className="space-y-1.5">
-                <Label>Packaging Accent Color</Label>
-                <div className="flex flex-wrap items-center gap-2">
-                  {ACCENT_PRESETS.map((hex) => (
-                    <button
-                      key={hex}
-                      type="button"
-                      onClick={() =>
-                        setValue("accent_color", hex, { shouldValidate: true })
+                <div className="space-y-1.5">
+                  <Label>Packaging Accent Color</Label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {ACCENT_PRESETS.map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        onClick={() =>
+                          setValue("accent_color", hex, { shouldValidate: true })
+                        }
+                        className={`h-7 w-7 rounded-full border-2 transition ${
+                          previewAccent.toUpperCase() === hex
+                            ? "scale-110 border-slate-900"
+                            : "border-white shadow-sm"
+                        }`}
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                    <input
+                      type="color"
+                      value={previewAccent}
+                      onChange={(e) =>
+                        setValue("accent_color", e.target.value, {
+                          shouldValidate: true,
+                        })
                       }
-                      className={`h-7 w-7 rounded-full border-2 transition ${
-                        previewAccent.toUpperCase() === hex
-                          ? "scale-110 border-slate-900"
-                          : "border-white shadow-sm"
-                      }`}
-                      style={{ backgroundColor: hex }}
+                      className="h-7 w-10 cursor-pointer rounded border border-slate-200"
                     />
-                  ))}
-                  <input
-                    type="color"
-                    value={previewAccent}
-                    onChange={(e) =>
-                      setValue("accent_color", e.target.value, {
-                        shouldValidate: true,
-                      })
-                    }
-                    className="h-7 w-10 cursor-pointer rounded border border-slate-200"
+                  </div>
+                </div>
+
+                {/* Product Photo Upload */}
+                <div className="space-y-2 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
+                  <div className="flex items-center justify-between">
+                    <Label>Product Photo (JPG, JPEG, PNG, WebP, GIF)</Label>
+                    {previewImg && (
+                      <button
+                        type="button"
+                        onClick={() => setValue("image_url", "")}
+                        className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-rose-600 hover:underline"
+                      >
+                        <X className="h-3 w-3" />
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {previewImg ? (
+                      <img
+                        src={previewImg}
+                        alt="Uploaded preview"
+                        className="h-16 w-16 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1"
+                      />
+                    ) : (
+                      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white text-slate-400">
+                        <ImagePlus className="h-6 w-6" />
+                      </span>
+                    )}
+                    <label className="flex-1 cursor-pointer rounded-xl border border-dashed border-teal-300 bg-white px-3 py-2.5 text-center text-xs font-semibold text-teal-800 transition hover:bg-teal-50">
+                      {uploadingImg ? "Uploading…" : "Choose Image File (max 2 MB)"}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/jpg,image/png,image/webp,image/gif"
+                        className="hidden"
+                        disabled={uploadingImg}
+                        onChange={handleImageUpload}
+                      />
+                    </label>
+                  </div>
+                  <Input
+                    placeholder="Or paste external image URL (https://...)"
+                    className="h-8 bg-white text-xs"
+                    {...register("image_url")}
                   />
                 </div>
-              </div>
             </div>
 
             {/* Fields Column */}
@@ -750,6 +860,16 @@ export function AdminProductsClient({
           </form>
         </DialogContent>
       </Dialog>
+
+      <ErpImportModal
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        onImported={() => {
+          queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
+          queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] });
+          queryClient.invalidateQueries({ queryKey: ["admin", "categories"] });
+        }}
+      />
     </div>
   );
 }

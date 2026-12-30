@@ -104,6 +104,7 @@ function initSchema(db: DatabaseSync) {
       description TEXT NOT NULL DEFAULT '',
       usage_instructions TEXT NOT NULL DEFAULT '',
       side_effects TEXT NOT NULL DEFAULT '',
+      image_url TEXT NOT NULL DEFAULT '',
       is_featured INTEGER NOT NULL DEFAULT 0,
       is_active INTEGER NOT NULL DEFAULT 1,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -169,6 +170,14 @@ function initSchema(db: DatabaseSync) {
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS product_images (
+      id TEXT PRIMARY KEY,
+      mime TEXT NOT NULL,
+      file_name TEXT NOT NULL DEFAULT '',
+      data BLOB NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     CREATE INDEX IF NOT EXISTS idx_products_category ON products(category_id);
     CREATE INDEX IF NOT EXISTS idx_products_active ON products(is_active);
     CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
@@ -177,12 +186,15 @@ function initSchema(db: DatabaseSync) {
     CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
   `);
 
-  // Safe migration for existing DBs missing PTR column
+  // Safe migrations for existing DBs
   const cols = db
     .prepare("PRAGMA table_info(products)")
     .all() as { name: string }[];
   if (!cols.some((c) => c.name === "ptr")) {
     db.exec("ALTER TABLE products ADD COLUMN ptr REAL NOT NULL DEFAULT 0;");
+  }
+  if (!cols.some((c) => c.name === "image_url")) {
+    db.exec("ALTER TABLE products ADD COLUMN image_url TEXT NOT NULL DEFAULT '';");
   }
 }
 

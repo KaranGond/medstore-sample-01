@@ -48,6 +48,7 @@ export const productSchema = z.object({
   description: z.string().trim().max(3000).default(""),
   usage_instructions: z.string().trim().max(1000).default(""),
   side_effects: z.string().trim().max(1000).default(""),
+  image_url: z.string().trim().max(500).default(""),
   is_featured: z.boolean().default(false),
   is_active: z.boolean().default(true),
 });

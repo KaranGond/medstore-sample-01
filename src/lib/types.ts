@@ -58,6 +58,7 @@ export interface Product {
   description: string;
   usage_instructions: string;
   side_effects: string;
+  image_url: string;
   is_featured: boolean;
   is_active: boolean;
   created_at: string;

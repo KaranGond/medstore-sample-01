@@ -52,6 +52,14 @@ export async function POST(req: NextRequest) {
 
     const mrp = p.mrp > 0 ? p.mrp : p.price;
     const ptr = p.ptr > 0 ? p.ptr : Math.round(p.price * 0.72 * 100) / 100;
+    const safeImg =
+      p.image_url &&
+      (p.image_url.startsWith("/api/images/") ||
+        p.image_url.startsWith("https://") ||
+        p.image_url.startsWith("http://"))
+        ? p.image_url
+        : "";
+
     const res = db
       .prepare(
         `
@@ -59,8 +67,8 @@ export async function POST(req: NextRequest) {
           sku, name, slug, brand, category_id, price, mrp, ptr, stock, low_stock_threshold,
           dosage, pack_size, form, accent_color, requires_rx, active_ingredient,
           expiry_date, batch_no, short_description, description, usage_instructions,
-          side_effects, is_featured, is_active
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          side_effects, image_url, is_featured, is_active
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `
       )
       .run(
@@ -86,6 +94,7 @@ export async function POST(req: NextRequest) {
         p.description,
         p.usage_instructions,
         p.side_effects,
+        safeImg,
         p.is_featured ? 1 : 0,
         p.is_active ? 1 : 0
       );

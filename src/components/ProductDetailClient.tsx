@@ -49,6 +49,9 @@ export function ProductDetailClient({
   const t = getDictionary(locale).product;
   const addItem = useCartStore((s) => s.addItem);
   const [qty, setQty] = useState(1);
+  const [mediaMode, setMediaMode] = useState<"3d" | "photo">(
+    product.image_url ? "photo" : "3d"
+  );
   const sym = settings.currency_symbol || "₹";
   const off = discountPercent(product.price, product.mrp);
   const waUrl = buildProductWhatsAppUrl(product, qty, settings);
@@ -80,19 +83,56 @@ export function ProductDetailClient({
       </div>
 
       <div className="grid gap-10 lg:grid-cols-12">
-        {/* 3D Interactive Studio Model */}
+        {/* Product Photo / 3D Interactive Studio Model */}
         <div className="lg:col-span-6">
-          <ProductModelViewer
-            name={product.name}
-            brand={product.brand}
-            dosage={product.dosage}
-            packSize={product.pack_size}
-            sku={product.sku}
-            form={product.form}
-            accentColor={product.accent_color}
-            requiresRx={product.requires_rx}
-            heightClassName="h-[320px] min-[420px]:h-[380px] sm:h-[460px] lg:h-[520px]"
-          />
+          {product.image_url && (
+            <div className="mb-3 inline-flex rounded-full border border-slate-200 bg-white p-1 text-xs font-bold shadow-xs">
+              <button
+                type="button"
+                onClick={() => setMediaMode("photo")}
+                className={`rounded-full px-3.5 py-1.5 transition ${
+                  mediaMode === "photo"
+                    ? "bg-[#0B1F23] text-white"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                {locale === "hi" ? "उत्पाद फ़ोटो" : "Product Photo"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setMediaMode("3d")}
+                className={`rounded-full px-3.5 py-1.5 transition ${
+                  mediaMode === "3d"
+                    ? "bg-teal-600 text-white"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                {locale === "hi" ? "3D मॉडल देखें" : "3D Studio View"}
+              </button>
+            </div>
+          )}
+
+          {product.image_url && mediaMode === "photo" ? (
+            <div className="flex h-[320px] w-full items-center justify-center overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs min-[420px]:h-[380px] sm:h-[460px] lg:h-[520px]">
+              <img
+                src={product.image_url}
+                alt={product.name}
+                className="h-full w-full object-contain"
+              />
+            </div>
+          ) : (
+            <ProductModelViewer
+              name={product.name}
+              brand={product.brand}
+              dosage={product.dosage}
+              packSize={product.pack_size}
+              sku={product.sku}
+              form={product.form}
+              accentColor={product.accent_color}
+              requiresRx={product.requires_rx}
+              heightClassName="h-[320px] min-[420px]:h-[380px] sm:h-[460px] lg:h-[520px]"
+            />
+          )}
           <p className="mt-3 text-center text-xs text-slate-500">
             Live Three.js render generated directly from inventory SKU{" "}
             <span className="font-mono font-semibold text-slate-700">
