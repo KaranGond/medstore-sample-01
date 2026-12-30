@@ -5,9 +5,11 @@ import Link from "next/link";
 import { Box, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { discountPercent, formatCurrency } from "@/lib/format";
+import { getDictionary } from "@/lib/i18n";
 import type { Product, StoreSettings } from "@/lib/types";
 import { buildProductWhatsAppUrl } from "@/lib/whatsapp";
 import { useCartStore } from "@/store/useCartStore";
+import { useLocale } from "@/store/useLocaleStore";
 import { FormIllustration } from "./three/FormIllustration";
 import { Button } from "./ui/button";
 import { WhatsAppIcon } from "./WhatsAppIcon";
@@ -21,6 +23,8 @@ export function ProductCard({
   settings: StoreSettings;
   onInspect3D?: (product: Product) => void;
 }) {
+  const { locale } = useLocale();
+  const t = getDictionary(locale).card;
   const addItem = useCartStore((s) => s.addItem);
   const sym = settings.currency_symbol || "₹";
   const off = discountPercent(product.price, product.mrp);
@@ -43,7 +47,7 @@ export function ProductCard({
 
         {off > 0 && (
           <span className="absolute top-3 right-3 z-20 rounded-full bg-[#0B1F23] px-2.5 py-0.5 text-[10px] font-bold text-teal-200">
-            {off}% OFF
+            {off}% {t.off}
           </span>
         )}
 
@@ -75,10 +79,10 @@ export function ProductCard({
             }`}
           >
             {outOfStock
-              ? "Out of stock"
+              ? t.outOfStock
               : product.stock <= product.low_stock_threshold
-                ? `Only ${product.stock} left`
-                : "In stock"}
+                ? `${t.onlyLeftPrefix} ${product.stock} ${t.onlyLeftSuffix}`
+                : t.inStock}
           </span>
         </div>
 
@@ -111,12 +115,12 @@ export function ProductCard({
               disabled={outOfStock}
               onClick={() => {
                 addItem(product, 1);
-                toast.success(`Added ${product.name} to cart`);
+                toast.success(`Added ${product.name}`);
               }}
               className="flex-1"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
-              Add
+              {t.add}
             </Button>
             <a
               href={waUrl}

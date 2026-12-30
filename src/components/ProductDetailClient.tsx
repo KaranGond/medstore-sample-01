@@ -15,9 +15,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { discountPercent, formatCurrency, formatDate } from "@/lib/format";
+import { getDictionary } from "@/lib/i18n";
 import type { Product, StoreSettings } from "@/lib/types";
 import { buildProductWhatsAppUrl } from "@/lib/whatsapp";
 import { useCartStore } from "@/store/useCartStore";
+import { useLocale } from "@/store/useLocaleStore";
 import { ProductCard } from "./ProductCard";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
@@ -43,6 +45,8 @@ export function ProductDetailClient({
   related: Product[];
   settings: StoreSettings;
 }) {
+  const { locale } = useLocale();
+  const t = getDictionary(locale).product;
   const addItem = useCartStore((s) => s.addItem);
   const [qty, setQty] = useState(1);
   const sym = settings.currency_symbol || "₹";
@@ -58,7 +62,7 @@ export function ProductDetailClient({
           className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-teal-700"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Catalog
+          {t.back}
         </Link>
         <span>/</span>
         {product.category_name && (
@@ -107,12 +111,12 @@ export function ProductDetailClient({
             {product.requires_rx ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700">
                 <AlertTriangle className="h-3.5 w-3.5" />
-                Prescription Required (Rx)
+                {t.rxBadge}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                Over-the-Counter (OTC)
+                {t.otcBadge}
               </span>
             )}
           </div>
@@ -194,7 +198,7 @@ export function ProductDetailClient({
                 className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#0B1F23] px-6 py-3 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:opacity-45"
               >
                 <ShoppingBag className="h-4 w-4" />
-                Add to Cart
+                {t.addToCart}
               </button>
 
               <a
@@ -204,7 +208,7 @@ export function ProductDetailClient({
                 className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700 sm:w-auto"
               >
                 <WhatsAppIcon className="h-4 w-4" />
-                Buy on WhatsApp
+                {t.buyWa}
               </a>
             </div>
           </div>
@@ -212,19 +216,19 @@ export function ProductDetailClient({
           {/* Clinical Spec Grid */}
           <dl className="mt-6 grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
             <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5">
-              <dt className="text-slate-500">Active Ingredient</dt>
+              <dt className="text-slate-500">{t.activeIngredient}</dt>
               <dd className="mt-1 font-semibold text-slate-900">
                 {product.active_ingredient || "—"}
               </dd>
             </div>
             <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5">
-              <dt className="text-slate-500">Batch No.</dt>
+              <dt className="text-slate-500">{t.batchNo}</dt>
               <dd className="mt-1 font-mono font-semibold text-slate-900">
                 {product.batch_no || "—"}
               </dd>
             </div>
             <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5">
-              <dt className="text-slate-500">Expiry Date</dt>
+              <dt className="text-slate-500">{t.expiryDate}</dt>
               <dd className="mt-1 font-semibold text-slate-900">
                 {product.expiry_date ? formatDate(product.expiry_date) : "—"}
               </dd>
@@ -237,7 +241,7 @@ export function ProductDetailClient({
               <div className="rounded-2xl border border-teal-100 bg-teal-50/50 p-4">
                 <h2 className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-teal-900 uppercase">
                   <FlaskConical className="h-3.5 w-3.5 text-teal-700" />
-                  Directions for Use
+                  {t.directions}
                 </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-teal-950/80">
                   {product.usage_instructions}
@@ -248,7 +252,7 @@ export function ProductDetailClient({
               <div className="rounded-2xl border border-slate-200/80 bg-white p-4">
                 <h2 className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-slate-700 uppercase">
                   <ShieldCheck className="h-3.5 w-3.5 text-slate-500" />
-                  Safety & Precautions
+                  {t.safety}
                 </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                   {product.side_effects}

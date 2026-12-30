@@ -123,6 +123,11 @@ export interface StoreSettings {
   store_address: string;
   store_hours: string;
   license_number: string;
+  pharmacy_subdomain: string;
+  registered_pharmacist: string;
+  store_proprietor: string;
+  gstin: string;
+  fssai_license: string;
   currency_symbol: string;
   delivery_fee: string;
   free_delivery_threshold: string;

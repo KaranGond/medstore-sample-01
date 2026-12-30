@@ -3,8 +3,10 @@
 import React, { useState } from "react";
 import { CheckCircle2, Package, Search, Truck } from "lucide-react";
 import { formatCurrency, formatDateTime, ORDER_STATUS_META } from "@/lib/format";
+import { getDictionary } from "@/lib/i18n";
 import type { Order, StoreSettings } from "@/lib/types";
 import { buildGeneralWhatsAppUrl } from "@/lib/whatsapp";
+import { useLocale } from "@/store/useLocaleStore";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 const STEPS = [
@@ -22,6 +24,8 @@ export function TrackOrderClient({
   settings: StoreSettings;
   initialCode?: string;
 }) {
+  const { locale } = useLocale();
+  const t = getDictionary(locale).trackPage;
   const [code, setCode] = useState(initialCode);
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
@@ -59,13 +63,13 @@ export function TrackOrderClient({
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="text-center">
         <p className="text-xs font-bold tracking-wider text-teal-700 uppercase">
-          Live Status
+          {t.eyebrow}
         </p>
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">
-          Track your pharmacy order
+          {t.title}
         </h1>
         <p className="mt-2 text-sm text-slate-500">
-          Enter your Order ID (e.g. <span className="font-mono font-semibold text-slate-700">MED-1001</span>) and phone number.
+          {t.subtitle}
         </p>
       </div>
 
@@ -77,7 +81,7 @@ export function TrackOrderClient({
           required
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
-          placeholder="Order ID (MED-1001)"
+          placeholder={t.codePlaceholder}
           className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-sm uppercase outline-none focus:border-teal-500 focus:bg-white sm:col-span-5"
         />
         <input
@@ -85,7 +89,7 @@ export function TrackOrderClient({
           type="tel"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          placeholder="Phone number used"
+          placeholder={t.phonePlaceholder}
           className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500 focus:bg-white sm:col-span-4"
         />
         <button
@@ -94,7 +98,7 @@ export function TrackOrderClient({
           className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0B1F23] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800 sm:col-span-3"
         >
           <Search className="h-4 w-4" />
-          {loading ? "Checking…" : "Track"}
+          {loading ? t.checking : t.trackBtn}
         </button>
       </form>
 
@@ -152,7 +156,7 @@ export function TrackOrderClient({
                           done ? "text-teal-900" : "text-slate-400"
                         }`}
                       >
-                        {st.label}
+                        {t.steps[idx] || st.label}
                       </span>
                     </div>
                   );
@@ -198,7 +202,7 @@ export function TrackOrderClient({
             className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700"
           >
             <WhatsAppIcon className="h-4 w-4" />
-            Ask About This Order on WhatsApp
+            {t.askWaBtn}
           </a>
         </div>
       )}

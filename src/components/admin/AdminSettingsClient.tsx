@@ -228,6 +228,57 @@ export function AdminSettingsClient({
           <Input id="s_ann" {...register("announcement_text")} />
         </div>
 
+        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:col-span-2">
+          <div className="text-sm font-bold text-slate-900">
+            Official Pharmacy Dossier & Licensing
+          </div>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            Replace these fictional demo values with your real licensed store details before launch.
+          </p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="d_sub">Licensed Pharmacy Subdomain</Label>
+              <Input
+                id="d_sub"
+                className="font-mono bg-white"
+                {...register("pharmacy_subdomain")}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="d_pharm">Registered Pharmacist On-Duty</Label>
+              <Input
+                id="d_pharm"
+                className="bg-white"
+                {...register("registered_pharmacist")}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="d_prop">Store Proprietor</Label>
+              <Input
+                id="d_prop"
+                className="bg-white"
+                {...register("store_proprietor")}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="d_gst">GSTIN (TAX ID)</Label>
+              <Input
+                id="d_gst"
+                className="font-mono bg-white"
+                {...register("gstin")}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="d_fssai">FSSAI License</Label>
+              <Input
+                id="d_fssai"
+                className="font-mono bg-white"
+                {...register("fssai_license")}
+              />
+            </div>
+          </div>
+        </div>
+
         <div className="flex justify-end sm:col-span-2">
           <Button type="submit" size="lg" disabled={isSubmitting}>
             <Save className="h-4 w-4" />

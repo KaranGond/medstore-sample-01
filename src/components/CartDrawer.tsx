@@ -5,24 +5,28 @@ import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/format";
+import { getDictionary } from "@/lib/i18n";
 import type { StoreSettings } from "@/lib/types";
+import { buildCartWhatsAppUrl } from "@/lib/whatsapp";
 import {
   getCartCount,
   getCartSubtotal,
   useCartHydrated,
   useCartStore,
 } from "@/store/useCartStore";
-import { buildCartWhatsAppUrl } from "@/lib/whatsapp";
+import { useLocale } from "@/store/useLocaleStore";
 import { Button } from "./ui/button";
-import { WhatsAppIcon } from "./WhatsAppIcon";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetTitle,
 } from "./ui/sheet";
+import { WhatsAppIcon } from "./WhatsAppIcon";
 
 export function CartDrawer({ settings }: { settings: StoreSettings }) {
+  const { locale } = useLocale();
+  const t = getDictionary(locale).cartDrawer;
   const items = useCartStore((s) => s.items);
   const isOpen = useCartStore((s) => s.isOpen);
   const closeCart = useCartStore((s) => s.closeCart);
@@ -45,7 +49,7 @@ export function CartDrawer({ settings }: { settings: StoreSettings }) {
       <SheetContent side="right" className="p-0">
         <div className="flex items-center gap-2 border-b border-slate-200 px-5 py-4 pr-14">
           <ShoppingBag className="h-5 w-5 text-teal-600" />
-          <SheetTitle>Your Cart</SheetTitle>
+          <SheetTitle>{t.title}</SheetTitle>
           <span className="rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-700">
             {count}
           </span>
@@ -58,8 +62,8 @@ export function CartDrawer({ settings }: { settings: StoreSettings }) {
           <div className="border-b border-slate-100 bg-teal-50/50 px-5 py-3">
             <p className="text-xs font-medium text-teal-900">
               {remaining > 0
-                ? `Add ${formatCurrency(remaining, sym)} more for FREE express delivery`
-                : "You unlocked FREE express delivery!"}
+                ? `${t.freeMorePrefix} ${formatCurrency(remaining, sym)} ${t.freeMoreSuffix}`
+                : t.freeUnlocked}
             </p>
             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-teal-100">
               <div
@@ -77,14 +81,14 @@ export function CartDrawer({ settings }: { settings: StoreSettings }) {
                 <ShoppingBag className="h-8 w-8" />
               </div>
               <p className="mt-4 text-sm font-semibold text-slate-800">
-                Your medicine bag is empty
+                {t.emptyTitle}
               </p>
               <p className="mt-1 max-w-xs text-xs text-slate-500">
-                Browse daily wellness, OTC care, and diagnostic devices — checkout straight via WhatsApp.
+                {t.emptyDesc}
               </p>
               <Button asChild variant="primary" className="mt-5">
                 <Link href="/shop" onClick={closeCart}>
-                  Explore Medicines
+                  {t.exploreBtn}
                 </Link>
               </Button>
             </div>
@@ -119,7 +123,7 @@ export function CartDrawer({ settings }: { settings: StoreSettings }) {
                         type="button"
                         onClick={() => {
                           removeItem(item.productId);
-                          toast.info(`Removed ${item.name} from cart`);
+                          toast.info(`Removed ${item.name}`);
                         }}
                         className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
                         aria-label={`Remove ${item.name}`}
@@ -129,7 +133,7 @@ export function CartDrawer({ settings }: { settings: StoreSettings }) {
                     </div>
                     {item.requiresRx && (
                       <span className="mt-1 inline-block rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">
-                        Rx Required
+                        Rx
                       </span>
                     )}
                     <div className="mt-2.5 flex items-center justify-between">
@@ -169,21 +173,21 @@ export function CartDrawer({ settings }: { settings: StoreSettings }) {
           <div className="border-t border-slate-200 bg-slate-50/70 p-5">
             <div className="space-y-1.5 text-sm">
               <div className="flex justify-between text-slate-600">
-                <span>Subtotal</span>
+                <span>{t.subtotal}</span>
                 <span>{formatCurrency(subtotal, sym)}</span>
               </div>
               <div className="flex justify-between text-slate-600">
-                <span>Estimated Delivery</span>
+                <span>{t.delivery}</span>
                 <span>
                   {subtotal >= freeAt ? (
-                    <span className="font-semibold text-emerald-700">FREE</span>
+                    <span className="font-semibold text-emerald-700">{t.free}</span>
                   ) : (
                     formatCurrency(fee, sym)
                   )}
                 </span>
               </div>
               <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
-                <span>Total</span>
+                <span>{t.total}</span>
                 <span>
                   {formatCurrency(subtotal + (subtotal >= freeAt ? 0 : fee), sym)}
                 </span>
@@ -192,7 +196,7 @@ export function CartDrawer({ settings }: { settings: StoreSettings }) {
             <div className="mt-4 flex flex-col gap-2">
               <Button asChild size="lg" className="w-full">
                 <Link href="/cart" onClick={closeCart}>
-                  Proceed to Checkout & Save Order →
+                  {t.checkoutBtn}
                 </Link>
               </Button>
               <Button asChild variant="whatsapp" size="lg" className="w-full">
@@ -202,7 +206,7 @@ export function CartDrawer({ settings }: { settings: StoreSettings }) {
                   rel="noopener noreferrer"
                 >
                   <WhatsAppIcon className="h-4 w-4" />
-                  Send {count} Item{count === 1 ? "" : "s"} on WhatsApp
+                  {t.sendWaPrefix} {count} {count === 1 ? t.sendWaSingular : t.sendWaPlural}
                 </a>
               </Button>
             </div>

@@ -18,12 +18,14 @@ import {
   Truck,
 } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
+import { getDictionary } from "@/lib/i18n";
 import type { Order, OrderType, PaymentMethod, StoreSettings } from "@/lib/types";
 import {
   getCartSubtotal,
   useCartHydrated,
   useCartStore,
 } from "@/store/useCartStore";
+import { useLocale } from "@/store/useLocaleStore";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -63,6 +65,8 @@ const checkoutFormSchema = z
 type CheckoutFormValues = z.infer<typeof checkoutFormSchema>;
 
 export function CartCheckoutClient({ settings }: { settings: StoreSettings }) {
+  const { locale } = useLocale();
+  const t = getDictionary(locale).checkout;
   const items = useCartStore((s) => s.items);
   const updateQty = useCartStore((s) => s.updateQty);
   const removeItem = useCartStore((s) => s.removeItem);
@@ -244,14 +248,13 @@ export function CartCheckoutClient({ settings }: { settings: StoreSettings }) {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8">
         <p className="text-xs font-bold tracking-wider text-teal-700 uppercase">
-          Checkout
+          {t.eyebrow}
         </p>
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">
-          Complete order & send on WhatsApp
+          {t.title}
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Validated live with Zod + React Hook Form, stored in SQLite, and handed off straight to{" "}
-          <span className="font-mono text-emerald-700">wa.me</span>.
+          {t.subtitle}
         </p>
       </div>
 
@@ -271,24 +274,24 @@ export function CartCheckoutClient({ settings }: { settings: StoreSettings }) {
 
           {/* Fulfillment */}
           <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
-            <h2 className="text-base font-bold text-slate-900">1. Fulfillment Method</h2>
+            <h2 className="text-base font-bold text-slate-900">{t.step1}</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {(
                 [
                   {
                     id: "delivery" as OrderType,
                     icon: Truck,
-                    title: "Home Delivery",
+                    title: t.homeDelivery,
                     sub:
                       subtotal >= freeAt
-                        ? "FREE express shipping"
-                        : `${formatCurrency(baseFee, sym)} (Free over ${formatCurrency(freeAt, sym)})`,
+                        ? t.freeExpress
+                        : `${formatCurrency(baseFee, sym)} (${formatCurrency(freeAt, sym)}+)`,
                   },
                   {
                     id: "pickup" as OrderType,
                     icon: Store,
-                    title: "Store Pickup",
-                    sub: "FREE · Ready in 20 mins",
+                    title: t.storePickup,
+                    sub: t.pickupReady,
                   },
                 ] as const
               ).map((opt) => (
@@ -316,10 +319,10 @@ export function CartCheckoutClient({ settings }: { settings: StoreSettings }) {
 
           {/* Contact & Address */}
           <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
-            <h2 className="text-base font-bold text-slate-900">2. Contact & Address</h2>
+            <h2 className="text-base font-bold text-slate-900">{t.step2}</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="customer_name">Full Name *</Label>
+                <Label htmlFor="customer_name">{t.fullName}</Label>
                 <Input
                   id="customer_name"
                   placeholder="e.g. Aarav Nair"
@@ -334,7 +337,7 @@ export function CartCheckoutClient({ settings }: { settings: StoreSettings }) {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="customer_phone">WhatsApp / Phone Number *</Label>
+                <Label htmlFor="customer_phone">{t.phone}</Label>
                 <Input
                   id="customer_phone"
                   type="tel"
@@ -350,7 +353,7 @@ export function CartCheckoutClient({ settings }: { settings: StoreSettings }) {
               </div>
 
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="customer_email">Email (optional)</Label>
+                <Label htmlFor="customer_email">{t.email}</Label>
                 <Input
                   id="customer_email"
                   type="email"
@@ -368,7 +371,7 @@ export function CartCheckoutClient({ settings }: { settings: StoreSettings }) {
               {orderType === "delivery" && (
                 <>
                   <div className="space-y-1.5 sm:col-span-2">
-                    <Label htmlFor="delivery_address">Street Address / Apartment *</Label>
+                    <Label htmlFor="delivery_address">{t.address}</Label>
                     <Input
                       id="delivery_address"
                       placeholder="Flat / House No., Building, Landmark"
@@ -382,20 +385,18 @@ export function CartCheckoutClient({ settings }: { settings: StoreSettings }) {
                     )}
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="city">City</Label>
+                    <Label htmlFor="city">{t.city}</Label>
                     <Input id="city" placeholder="Bengaluru" {...register("city")} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="pincode">PIN Code</Label>
+                    <Label htmlFor="pincode">{t.pincode}</Label>
                     <Input id="pincode" placeholder="560001" {...register("pincode")} />
                   </div>
                 </>
               )}
 
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="prescription_note">
-                  Pharmacist / Prescription Note (optional)
-                </Label>
+                <Label htmlFor="prescription_note">{t.note}</Label>
                 <Textarea
                   id="prescription_note"
                   rows={3}
@@ -408,12 +409,12 @@ export function CartCheckoutClient({ settings }: { settings: StoreSettings }) {
 
           {/* Payment */}
           <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
-            <h2 className="text-base font-bold text-slate-900">3. Payment Preference</h2>
+            <h2 className="text-base font-bold text-slate-900">{t.step3}</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               {[
-                { id: "upi_whatsapp", label: "UPI via WhatsApp", sub: "QR shared on chat" },
-                { id: "cod", label: "Cash on Delivery", sub: "Pay when delivered" },
-                { id: "pay_at_store", label: "Pay at Counter", sub: "For pickup orders" },
+                { id: "upi_whatsapp", label: t.upiTitle, sub: t.upiSub },
+                { id: "cod", label: t.codTitle, sub: t.codSub },
+                { id: "pay_at_store", label: t.storeTitle, sub: t.storeSub },
               ].map((pm) => (
                 <button
                   key={pm.id}
@@ -525,7 +526,7 @@ export function CartCheckoutClient({ settings }: { settings: StoreSettings }) {
               className="mt-5 w-full"
             >
               <WhatsAppIcon className="h-5 w-5" />
-              {isSubmitting ? "Saving Order…" : "Place Order & Send on WhatsApp"}
+              {isSubmitting ? t.saving : t.placeBtn}
             </Button>
             <p className="mt-3 text-center text-[11px] text-slate-500">
               Instant handoff to {settings.store_name} ({settings.whatsapp_display})

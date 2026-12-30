@@ -3,7 +3,9 @@
 import React, { useMemo, useState } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { PRODUCT_FORMS } from "@/lib/format";
+import { getDictionary } from "@/lib/i18n";
 import type { Category, Product, StoreSettings } from "@/lib/types";
+import { useLocale } from "@/store/useLocaleStore";
 import { ProductCard } from "./ProductCard";
 import { Quick3DModal } from "./Quick3DModal";
 
@@ -24,6 +26,9 @@ export function ShopClient({
   initialRx?: string;
   initialForm?: string;
 }) {
+  const { locale } = useLocale();
+  const t = getDictionary(locale).shop;
+  const catTr = getDictionary(locale).categoryNames;
   const [search, setSearch] = useState(initialSearch);
   const [category, setCategory] = useState(initialCategory);
   const [rx, setRx] = useState<"all" | "rx" | "otc">(
@@ -89,13 +94,13 @@ export function ShopClient({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-bold tracking-wider text-teal-700 uppercase">
-            Pharmacy Catalog
+            {t.eyebrow}
           </p>
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">
-            All Medicines & Wellness
+            {t.title}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Showing {filtered.length} of {initialProducts.length} active SKUs synced directly with SQLite.
+            {t.showingPrefix} {filtered.length} {t.showingMid} {initialProducts.length} {t.showingSuffix}
           </p>
         </div>
 
@@ -105,7 +110,7 @@ export function ShopClient({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter by name, brand, ingredient…"
+            placeholder={t.searchPlaceholder}
             className="w-full rounded-full border border-slate-200 bg-white py-2.5 pr-9 pl-10 text-sm text-slate-900 shadow-xs outline-none focus:border-teal-400 focus:ring-4 focus:ring-teal-500/10"
           />
           {search && (
@@ -132,7 +137,7 @@ export function ShopClient({
               : "border border-slate-200 bg-white text-slate-700 hover:border-teal-300"
           }`}
         >
-          All ({initialProducts.length})
+          {t.allCount} ({initialProducts.length})
         </button>
         {categories.map((cat) => (
           <button
@@ -145,7 +150,7 @@ export function ShopClient({
                 : "border border-slate-200 bg-white text-slate-700 hover:border-teal-300"
             }`}
           >
-            {cat.name}
+            {catTr[cat.slug]?.name || cat.name}
           </button>
         ))}
       </div>
@@ -154,7 +159,7 @@ export function ShopClient({
       <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs">
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
           <SlidersHorizontal className="h-3.5 w-3.5" />
-          Refine:
+          {t.refine}
         </span>
 
         <select
@@ -163,9 +168,9 @@ export function ShopClient({
           className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-teal-400"
           aria-label="Filter by prescription requirement"
         >
-          <option value="all">All (OTC & Rx)</option>
-          <option value="otc">OTC Only (No Rx)</option>
-          <option value="rx">Prescription (Rx)</option>
+          <option value="all">{t.allRxOtc}</option>
+          <option value="otc">{t.otcOnly}</option>
+          <option value="rx">{t.rxOnly}</option>
         </select>
 
         <select
@@ -174,7 +179,7 @@ export function ShopClient({
           className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-teal-400"
           aria-label="Filter by packaging form"
         >
-          <option value="all">All 3D Forms</option>
+          <option value="all">{t.allForms}</option>
           {PRODUCT_FORMS.map((f) => (
             <option key={f.value} value={f.value}>
               {f.label}
@@ -189,7 +194,7 @@ export function ShopClient({
             onChange={(e) => setInStockOnly(e.target.checked)}
             className="accent-teal-600"
           />
-          In Stock Only
+          {t.inStockOnly}
         </label>
 
         <div className="ml-auto flex items-center gap-2">
@@ -199,7 +204,7 @@ export function ShopClient({
               onClick={resetAll}
               className="text-xs font-semibold text-rose-600 hover:underline"
             >
-              Reset
+              {t.reset}
             </button>
           )}
           <select
@@ -216,10 +221,10 @@ export function ShopClient({
             className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-teal-400"
             aria-label="Sort products"
           >
-            <option value="featured">Sort: Featured</option>
-            <option value="price_asc">Price: Low → High</option>
-            <option value="price_desc">Price: High → Low</option>
-            <option value="name">Name: A → Z</option>
+            <option value="featured">{t.sortFeatured}</option>
+            <option value="price_asc">{t.sortLowHigh}</option>
+            <option value="price_desc">{t.sortHighLow}</option>
+            <option value="name">{t.sortName}</option>
           </select>
         </div>
       </div>
@@ -228,17 +233,17 @@ export function ShopClient({
       {filtered.length === 0 ? (
         <div className="mt-10 rounded-3xl border border-dashed border-slate-300 bg-white p-14 text-center">
           <p className="text-base font-bold text-slate-800">
-            No matching medicines found
+            {t.emptyTitle}
           </p>
           <p className="mt-1 text-sm text-slate-500">
-            Try clearing filters or ask our pharmacist on WhatsApp for special orders.
+            {t.emptyDesc}
           </p>
           <button
             type="button"
             onClick={resetAll}
             className="mt-5 rounded-full bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700"
           >
-            Clear All Filters
+            {t.clearBtn}
           </button>
         </div>
       ) : (

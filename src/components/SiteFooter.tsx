@@ -1,11 +1,17 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { Clock, Mail, MapPin, ShieldCheck } from "lucide-react";
+import { getDictionary } from "@/lib/i18n";
 import type { StoreSettings } from "@/lib/types";
 import { buildGeneralWhatsAppUrl } from "@/lib/whatsapp";
+import { useLocale } from "@/store/useLocaleStore";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 export function SiteFooter({ settings }: { settings: StoreSettings }) {
+  const { locale } = useLocale();
+  const t = getDictionary(locale).footer;
   const waUrl = buildGeneralWhatsAppUrl(settings);
 
   return (
@@ -39,32 +45,32 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
 
         <div>
           <h3 className="text-xs font-semibold tracking-wider text-teal-300 uppercase">
-            Explore
+            {t.explore}
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm">
             <li>
               <Link href="/shop" className="transition hover:text-white">
-                All Medicines & Care
+                {t.allMedicines}
               </Link>
             </li>
             <li>
               <Link href="/shop?rx=otc" className="transition hover:text-white">
-                OTC Wellness Essentials
+                {t.otcEssentials}
               </Link>
             </li>
             <li>
               <Link href="/shop?form=device" className="transition hover:text-white">
-                Medical Devices
+                {t.devices}
               </Link>
             </li>
             <li>
               <Link href="/prescription" className="transition hover:text-white">
-                Upload Prescription
+                {t.uploadRx}
               </Link>
             </li>
             <li>
               <Link href="/track" className="transition hover:text-white">
-                Track Order
+                {t.trackOrder}
               </Link>
             </li>
           </ul>
@@ -72,7 +78,7 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
 
         <div>
           <h3 className="text-xs font-semibold tracking-wider text-teal-300 uppercase">
-            Store Info
+            {t.storeInfo}
           </h3>
           <ul className="mt-4 space-y-3 text-sm text-slate-400">
             <li className="flex items-start gap-2.5">
@@ -94,31 +100,31 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
 
         <div>
           <h3 className="text-xs font-semibold tracking-wider text-teal-300 uppercase">
-            Compliance & Admin
+            {t.compliance}
           </h3>
           <div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-4 text-xs text-slate-300">
             <div className="flex items-center gap-2 font-semibold text-white">
               <ShieldCheck className="h-4 w-4 text-teal-400" />
-              Verified Pharmacy License
+              {t.verifiedLicense}
             </div>
             <p className="mt-1.5 font-mono text-[11px] text-teal-200">
               {settings.license_number}
             </p>
             <p className="mt-2 leading-relaxed text-slate-400">
-              Rx-marked items are dispensed strictly against a valid doctor&apos;s prescription verified by our pharmacist.
+              {t.rxNotice}
             </p>
           </div>
           <Link
             href="/admin"
             className="mt-4 inline-flex text-xs font-semibold text-teal-300 hover:text-white"
           >
-            Open Admin Dashboard →
+            {t.openAdmin}
           </Link>
         </div>
       </div>
 
       <div className="border-t border-white/10 px-4 pt-4 pb-20 text-center text-xs text-slate-500 sm:pb-6">
-        © {new Date().getFullYear()} {settings.store_name}. All rights reserved. Information on this site does not replace professional medical advice.
+        © {new Date().getFullYear()} {settings.store_name}. {t.rights}
       </div>
     </footer>
   );

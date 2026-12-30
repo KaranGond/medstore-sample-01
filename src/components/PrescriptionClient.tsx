@@ -6,7 +6,9 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { toast } from "sonner";
 import { CheckCircle2, FileText, Lock, UploadCloud } from "lucide-react";
+import { getDictionary } from "@/lib/i18n";
 import type { StoreSettings } from "@/lib/types";
+import { useLocale } from "@/store/useLocaleStore";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -28,6 +30,8 @@ const rxSchema = z.object({
 type RxFormValues = z.infer<typeof rxSchema>;
 
 export function PrescriptionClient({ settings }: { settings: StoreSettings }) {
+  const { locale } = useLocale();
+  const t = getDictionary(locale).rxPage;
   const [file, setFile] = useState<File | null>(null);
   const [serverError, setServerError] = useState("");
   const [result, setResult] = useState<{
@@ -109,13 +113,13 @@ export function PrescriptionClient({ settings }: { settings: StoreSettings }) {
       <div className="grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <p className="text-xs font-bold tracking-wider text-teal-700 uppercase">
-            Pharmacist Rx Desk
+            {t.eyebrow}
           </p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
-            Upload your prescription
+            {t.title}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-slate-600">
-            Skip searching for individual strips. Share your doctor&apos;s prescription securely and our pharmacist will prepare an exact quote and confirm delivery on WhatsApp.
+            {t.desc}
           </p>
 
           <div className="mt-6 space-y-3">
@@ -153,7 +157,7 @@ export function PrescriptionClient({ settings }: { settings: StoreSettings }) {
           noValidate
         >
           <div className="space-y-1.5">
-            <Label htmlFor="patient_name">Patient Name *</Label>
+            <Label htmlFor="patient_name">{t.patientName}</Label>
             <Input
               id="patient_name"
               placeholder="Full name on prescription"
@@ -168,7 +172,7 @@ export function PrescriptionClient({ settings }: { settings: StoreSettings }) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="rx_phone">WhatsApp / Phone Number *</Label>
+            <Label htmlFor="rx_phone">{t.phone}</Label>
             <Input
               id="rx_phone"
               type="tel"
@@ -184,18 +188,16 @@ export function PrescriptionClient({ settings }: { settings: StoreSettings }) {
           </div>
 
           <div className="space-y-1.5">
-            <Label>
-              Prescription File (optional — you can also send via WhatsApp)
-            </Label>
+            <Label>{t.fileLabel}</Label>
             <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 px-4 py-7 text-center transition hover:border-teal-400 hover:bg-teal-50/40">
               <UploadCloud className="h-8 w-8 text-teal-600" />
               <span className="mt-2 text-sm font-semibold text-slate-800">
-                {file ? file.name : "Click to choose image or PDF"}
+                {file ? file.name : t.chooseFile}
               </span>
               <span className="mt-0.5 text-xs text-slate-500">
                 {file
                   ? `${(file.size / 1024).toFixed(0)} KB selected`
-                  : "PNG, JPG, WebP, or PDF up to 5 MB"}
+                  : t.fileHint}
               </span>
               <input
                 type="file"
@@ -207,7 +209,7 @@ export function PrescriptionClient({ settings }: { settings: StoreSettings }) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="rx_notes">Notes / Specific Medicines Needed</Label>
+            <Label htmlFor="rx_notes">{t.notes}</Label>
             <Textarea
               id="rx_notes"
               rows={3}
@@ -230,7 +232,7 @@ export function PrescriptionClient({ settings }: { settings: StoreSettings }) {
             className="w-full"
           >
             <WhatsAppIcon className="h-5 w-5" />
-            {isSubmitting ? "Submitting…" : "Submit & Open WhatsApp"}
+            {isSubmitting ? t.submitting : t.submitBtn}
           </Button>
           <p className="text-center text-[11px] text-slate-500">
             Directly routed to {settings.store_name} · {settings.whatsapp_display}
